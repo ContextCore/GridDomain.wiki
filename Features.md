@@ -31,6 +31,10 @@ Having ExpectedMessage and declaring Timeout, you can execute command following 
 
 IGridDomain node have a lot of extension methods for different kinds of command sync execution, you can find them [here](https://github.com/andreyleskov/GridDomain/blob/e81f7b66eec68e3d111084a27f5d047925b6806b/GridDomain.Node/GridNodeExtensions.cs) with [usage detailed examples](https://github.com/andreyleskov/GridDomain/tree/e81f7b66eec68e3d111084a27f5d047925b6806b/GridDomain.Domain.Tests/SynchroniousCommandExecute)
  
+If command will fail in synchronious execution mode, GridDomainNode will [deliver](https://github.com/andreyleskov/GridDomain/blob/master/GridDomain.Domain.Tests/SynchroniousCommandExecute/In_Memory_When_SyncExecute_until_projection_build_event_wait_by_Node.cs) fault back to caller and raise initial 
+exception from it. 
+
+            
 ##Aggregate async methods
 ##Aggregate future events
 ##Raising notification from projection builder
