@@ -1,5 +1,5 @@
 # Welcome to the GridDomain wiki!
 
-##Features
+##[[Features | Features]]
 ##Examples
 ##FAQ
