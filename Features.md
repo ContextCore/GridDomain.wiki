@@ -34,5 +34,6 @@ IGridDomain node have a lot of extension methods for different kinds of command 
 ##Aggregate async methods
 ##Aggregate future events
 ##Raising notification from projection builder
+##Aggregates dependency injection
  
 
