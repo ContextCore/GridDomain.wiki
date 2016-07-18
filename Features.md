@@ -195,7 +195,7 @@ Example factory can looks like:
    To deliver messages to and from saga, we should provide GridDomain information in what messages saga is interested and  what it can produce. This information is stored in [ISagaDescriptor]( https://github.com/andreyleskov/GridDomain/search?utf8=%E2%9C%93&q=ISagaDescriptor) instance. It can be obtained by [SagaExtensions.GetDescriptor](https://github.com/andreyleskov/GridDomain/blob/ea7f15f0fcda58a0c117a45336852760df18bf10/GridDomain.EventSourcing.Sagas/InstanceSagas/SagaExtensions.cs) method. 
 Having ISagaDescriptor we can register saga using IMessageRouter.RegisterSaga method. 
 
-    Good thing is after saga is declared with all conventions, ISagaDescriptor can be obtained fully automatically. 
+Good thing is after saga is declared with all conventions, ISagaDescriptor can be obtained fully automatically. 
 So to register saga you only have to call extensions method for IMessageRouter : MessageRouterExtensions.RegisterSaga<TSaga,TData>
 
 ####Saga container registrations 
