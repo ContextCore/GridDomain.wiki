@@ -87,8 +87,7 @@ To create saga first we have to create saga data class, for example:
 
 Only restriction to saga data classes is to implement ISagaState<State> interface. It allow data to store machine current state, and persist it between saga incarnations. 
  
-Second we have to create saga behavior as a state machine. Keep in mind that saga itself does not contain any data or current state, it fully relieves on external data state. Use base class Saga<TData> for your sagas, where TDAta is type 
-of saga data class.
+Second we have to create saga behavior as a state machine. Keep in mind that saga itself does not contain any data or current state, it fully relieves on external data state. Use base class [InstanceSagas.Saga<TData>](https://github.com/andreyleskov/GridDomain/blob/master/GridDomain.EventSourcing.Sagas/InstanceSagas/Saga.cs) for your sagas, where TDAta is type of saga data class.
 
     class SoftwareProgrammingSaga: Saga<SoftwareProgrammingSagaData>
     {
@@ -145,8 +144,9 @@ of saga data class.
 * **saga **- process that orchestrates several aggregates. Implemented as state machine. Change state by receiving external messages, in common - domain events from aggregates. Can produce commands in response.
 * **saga state** - state of saga internal state machine 
 * **saga data** - poco class used to store saga progress and information, must implement ISagaState interface to store saga state. Does not have unique id.  
-* **saga instance** - pair of saga and saga data with identity. Determines concrete process by storing it identity and binds saga with it data. Stores saga data as aggregate.  
-  Saga instance is represented by two interfaces : ISagaInstance and ISagaInstance<TSaga,TData>
+* **saga instance** - pair of saga and saga data with identity. Determines concrete process by storing it identity and binds saga with it data. Stores saga data as aggregate.  It is common practice to mention saga instance as just "saga" in text or conversation. It may be confusing, but right meaning is usually quite clear based on context. 
+
+  Saga instance is represented by two interfaces : ISagaInstance and ISagaInstance<TSaga,TData>. To create saga instance, use SagaInstance.New static method. 
 
 ###Saga conventions
 Saga<TData> class has three conventions: 
@@ -161,13 +161,12 @@ It will store all incoming messages, and any saga transition. Saga data is saved
 ###Integrating saga in GridDomain
   To integrate new saga in GridDomain, we have to create saga factories, register saga in message routing and DI container. 
 ####Saga factories
-  To support sagas creation in runtime, GridDomain need to know how to create saga instance from saga start message and from existing saga data. To pass this information we have to implement two interfaces: ISagaFactory<TSagaInstance<TSaga,TData>,TStartMessage> and ISagaFactory<TSagaInstance<TSaga,TData>, SagaDataAggregate<TData>>. Example factory can looks like: 
+  To support sagas creation in runtime, GridDomain need to know how to create saga instance from saga start message and from existing saga data. To pass this information we have to implement two interfaces: ISagaFactory<TSagaInstance<TSaga,TData>,TStartMessage> and ISagaFactory<TSagaInstance<TSaga,TData>, SagaDataAggregate<TData>>. It is handy to implement both interfaces in one class. 
+Example factory can looks like: 
 
          class SoftwareProgrammingSagaFactory:
              ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, SagaDataAggregate<SoftwareProgrammingSagaData>>,
-             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, GotTiredDomainEvent>,
-             IEmptySagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>>, 
-             IEmptySagaFactory<ISagaInstance>
+             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, GotTiredDomainEvent>
     {
         public ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData> Create(SagaDataAggregate<SoftwareProgrammingSagaData> message)
         {
@@ -181,10 +180,27 @@ It will store all incoming messages, and any saga transition. Saga data is saved
                                                 new SoftwareProgrammingSagaData(saga.Coding));
             return SagaInstance.New(saga, data);
         }
+    }
 
 ####Saga routing 
-####Saga container registrations 
+   Saga routing is registered using common IMessageRouter class in special configuration, called RouteMap implementing IMessageRouteMap. 
+    public class SoftwareProgrammingSagaRoutes : IMessageRouteMap
+    {
+        public void Register(IMessagesRouter router)
+        {
+            router.RegisterSaga<SoftwareProgrammingSaga,SoftwareProgrammingSagaData>();
+        }
+    }
 
+   To deliver messages to and from saga, we should provide GridDomain information in what messages saga is interested and  what it can produce. This information is stored in [ISagaDescriptor]( https://github.com/andreyleskov/GridDomain/search?utf8=%E2%9C%93&q=ISagaDescriptor) instance. It can be obtained by [SagaExtensions.GetDescriptor](https://github.com/andreyleskov/GridDomain/blob/ea7f15f0fcda58a0c117a45336852760df18bf10/GridDomain.EventSourcing.Sagas/InstanceSagas/SagaExtensions.cs) method. 
+Having ISagaDescriptor we can register saga using IMessageRouter.RegisterSaga method. 
+
+    Good thing is after saga is declared with all conventions, ISagaDescriptor can be obtained fully automatically. 
+So to register saga you only have to call extensions method for IMessageRouter : MessageRouterExtensions.RegisterSaga<TSaga,TData>
+
+####Saga container registrations 
+   Saga execution in runtime relies on ISaga<TSaga, TData> implementation, so it should be registered in container. 
+Use extension method for it from ContainerExtensions.RegisterSaga
 ##Aggregate future events
 ##Raising notification from projection builder
 ##Aggregates dependency injection
