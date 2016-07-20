@@ -36,10 +36,10 @@ It can be done directly :
 
 Or using extension method to hide command type and raise event method. It is possible because they both belongs to base Aggregate class and will not change from aggregate to aggregate. 
 
- public class TestAggregatesCommandHandler : AggregateCommandsHandler<TestAggregate>,
+     public class TestAggregatesCommandHandler : AggregateCommandsHandler<TestAggregate>,
                                                 IAggregateCommandsHandlerDesriptor
 
-    {
+     {
         public static readonly IAggregateCommandsHandlerDesriptor Descriptor = new TestAggregatesCommandHandler();
         public TestAggregatesCommandHandler() : base(null)
         {
