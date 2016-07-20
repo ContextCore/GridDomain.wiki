@@ -22,9 +22,8 @@ and it names this functionality as "Future events"
 Also we have to register future events in aggregate commands handler, because it will be invoked by external command.
 It can be done directly : 
 
-     public class TestAggregatesCommandHandler : AggregateCommandsHandler<TestAggregate>,
-                                                  IAggregateCommandsHandlerDesriptor
-     {
+       public class TestAggregatesCommandHandler : AggregateCommandsHandler<TestAggregate>,IAggregateCommandsHandlerDesriptor 
+       {
         public static readonly IAggregateCommandsHandlerDesriptor Descriptor = new TestAggregatesCommandHandler();
         public TestAggregatesCommandHandler() : base(null)
         {
@@ -34,6 +33,7 @@ It can be done directly :
 
         public Type AggregateType => typeof(TestAggregate);
       }
+
 Or using extension method to hide command type and raise event method. It is possible because they both belongs to base Aggregate class and will not change from aggregate to aggregate. 
 
  public class TestAggregatesCommandHandler : AggregateCommandsHandler<TestAggregate>,
