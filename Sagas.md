@@ -1,6 +1,3 @@
-
-##Sagas
-
 ###Overview
  To orchestrate logic using several aggregates, you should use Saga mechanism. Simetimes it is also called "Process Manager" for short-living sagas. GridDomain use only one term "Saga" both for short- and long-living processes.
 Saga consist of two pats: behavior, or flow, and data. 
