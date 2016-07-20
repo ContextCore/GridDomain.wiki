@@ -3,6 +3,7 @@
 Business often needs to schedule an action or event in some future point of time. For example it can be contract period expiration, or hotel booking time elapsing. Since business behavior is encapsulated in aggregates, we can expect a possibility to schedule aggregate event raising in future. When event is raised it could mutate aggregate state and start sagas, as any other synchronous domain event raised as a result of command execution. In addition, future events should be persisted, as raise time can be far in future from now (month, year) and we cannot rely on storing in memory. 
 
 ###Show me the code
+
 GridDomain provides base class Aggregate and Aggregate.RaiseEvent overload for raising events in some point if time, 
 and it names this functionality as "Future events" 
 
@@ -20,10 +21,10 @@ and it names this functionality as "Future events"
 
 Also we have to register future events in aggregate commands handler, because it will be invoked by external command.
 It can be done directly : 
+
      public class TestAggregatesCommandHandler : AggregateCommandsHandler<TestAggregate>,
                                                   IAggregateCommandsHandlerDesriptor
-
-    {
+     {
         public static readonly IAggregateCommandsHandlerDesriptor Descriptor = new TestAggregatesCommandHandler();
         public TestAggregatesCommandHandler() : base(null)
         {
@@ -32,7 +33,7 @@ It can be done directly :
         }
 
         public Type AggregateType => typeof(TestAggregate);
-    }
+      }
 Or using extension method to hide command type and raise event method. It is possible because they both belongs to base Aggregate class and will not change from aggregate to aggregate. 
 
  public class TestAggregatesCommandHandler : AggregateCommandsHandler<TestAggregate>,
