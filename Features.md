@@ -64,6 +64,7 @@ exception from it. Stack trace also will be kept to show initial source of excep
 You can find more detailed examples at https://github.com/andreyleskov/GridDomain/tree/master/GridDomain.Domain.Tests/AsyncAggregates
 
 If async method will fall, exception will be passed back to caller keeping stack trace. 
+##[Sagas](https://github.com/andreyleskov/GridDomain/wiki/Sagas)
 
 ##Aggregate future events
 ##Raising notification from projection builder
