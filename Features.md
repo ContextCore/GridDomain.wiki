@@ -166,8 +166,16 @@ Example factory can looks like:
 
          class SoftwareProgrammingSagaFactory:
              ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, SagaDataAggregate<SoftwareProgrammingSagaData>>,
-             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, GotTiredDomainEvent>
+             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, GotTiredDomainEvent>,
+             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, Guid> 
     {
+        private readonly AggregateFactory _emptyAggregateFactory;
+
+        public SoftwareProgrammingSagaFactory(AggregateFactory emptyAggregateFactory)
+        {
+            _emptyAggregateFactory = emptyAggregateFactory;
+        }
+
         public ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData> Create(SagaDataAggregate<SoftwareProgrammingSagaData> message)
         {
            return SagaInstance.New(new SoftwareProgrammingSaga(), message);
@@ -180,7 +188,19 @@ Example factory can looks like:
                                                 new SoftwareProgrammingSagaData(saga.Coding));
             return SagaInstance.New(saga, data);
         }
+
+        public ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData> Create(Guid id)
+        {
+            var saga = new SoftwareProgrammingSaga();
+            var data = _emptyAggregateFactory.Build<SagaDataAggregate<SoftwareProgrammingSagaData>>(id);
+            return SagaInstance.New(saga,data);
+        }
+
     }
+
+Pay attention to way you create an aggregate inside factory method - any domain events produced during this process will be persisted. So if we will create a saga data in example view new in Create(Guid id) method, it will raise a created event. In most cases it is undesirable, as we need only an empty aggregate, "dummy" to apply events to, as a result of 
+Create(Guid)
+
 
 ####Saga routing 
    Saga routing is registered using common IMessageRouter class in special configuration, called RouteMap implementing IMessageRouteMap. 
