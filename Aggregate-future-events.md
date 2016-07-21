@@ -1,6 +1,7 @@
 ###Overview 
 
 Business often needs to schedule an action or event in some future point of time. For example it can be contract period expiration, or hotel booking time elapsing. Since business behavior is encapsulated in aggregates, we can expect a possibility to schedule aggregate event raising in future. When event is raised it could mutate aggregate state and start sagas, as any other synchronous domain event raised as a result of command execution. In addition, future events should be persisted, as raise time can be far in future from now (month, year) and we cannot rely on storing in memory. 
+  So we can say that future event is ordinary domain event been scheduled for some time in future, e.g. it is a domain event with raise time. Acronim for future event is scheduled event. 
 
 ###Show me the code
 
@@ -55,6 +56,13 @@ Or using extension method to hide command type and raise event method. It is pos
 ###How it works
 
  At given time, aggregate will receive a RaiseScheduledDomainEventCommand and produce original event in response followed by one additional event FutureDomainEventOccuredEvent. Aggregate can produce only it own events. All future event data is stored inside the aggregate and is searched by id on raise. Id is unique per future event, so we cannot force aggregate to raise an event does not belonging to it. 
+
+###Terms 
+ There are several domain events involved into future events raising process. They all are produced by aggregate on different flows for future events processing.
+* FutureEventScheduledEvent - when future event is just created and scheduled. GridDomain has sheduling infrastructure out of aggregate, so aggregate is responsible only for future event creation and delegate scheduling on imfrastructure. To simplify things, GridDomain assumes future event creation and scheduling is one moment. 
+* FutureEventOccuredEvent -  future event was raised and applied by aggregate
+* FutureEventCanceledEvent - future event was canceled by aggregate. Physically there are two different stages - cancelling event inside the aggregate, and unscheduling it from infrastructure. GridDomain assumes it is one moment. 
+
 
 ###Under the hood
 
