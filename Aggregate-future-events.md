@@ -59,9 +59,9 @@ Or using extension method to hide command type and raise event method. It is pos
 
 ###Terms 
  There are several domain events involved into future events raising process. They all are produced by aggregate on different flows for future events processing.
-* **FutureEventScheduledEvent **- when future event is just created and scheduled. GridDomain has sheduling infrastructure out of aggregate, so aggregate is responsible only for future event creation and delegate scheduling on imfrastructure. To simplify things, GridDomain assumes future event creation and scheduling is one moment. 
-* **FutureEventOccuredEvent **-  future event was raised and applied by aggregate
-* **FutureEventCanceledEvent **- future event was canceled by aggregate. Physically there are two different stages - cancelling event inside the aggregate, and unscheduling it from infrastructure. GridDomain assumes it is one moment. 
+* **FutureEventScheduledEvent** when future event is just created and scheduled. GridDomain has sheduling infrastructure out of aggregate, so aggregate is responsible only for future event creation and delegate scheduling on imfrastructure. To simplify things, GridDomain assumes future event creation and scheduling is one moment. 
+* **FutureEventOccuredEvent**  future event was raised and applied by aggregate
+* **FutureEventCanceledEvent** future event was canceled by aggregate. Physically there are two different stages - cancelling event inside the aggregate, and unscheduling it from infrastructure. GridDomain assumes it is one moment. 
 
 
 ###Under the hood
