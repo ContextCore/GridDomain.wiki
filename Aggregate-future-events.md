@@ -63,7 +63,11 @@ Or using extension method to hide command type and raise event method. It is pos
 * **FutureEventOccuredEvent**  future event was raised and applied by aggregate
 * **FutureEventCanceledEvent** future event was canceled by aggregate. Physically there are two different stages - cancelling event inside the aggregate, and unscheduling it from infrastructure. GridDomain assumes it is one moment. 
 
+###Canceling future events
 
+  If aggregate is not longer interested in created future event it can be canceled by calling Aggregate.CancelScheduledEvents<T>(Predicate). It will search for all events of type <T> satisfying passed criteria.
+For all events found new domain event FutureEventCanceledEvent will be generated, and future event will be removed from aggregate internal state and from scheduling infrastructure. If no events of type T will be found, or all found events will not satisfy criteria, no exception will be raised. 
+ 
 ###Under the hood
 
  When an aggregate raise a future event, it is saved in aggregate internal collection and is published by AggregateActor within special FutureDomainEvent envelop. 
