@@ -19,14 +19,24 @@ All found children will be gracefully stopped by sending ShutdownRequest message
 Child activity is tracked by hub itself on each message resend to child. So it does not care about any direct messages to 
 child actor, if will be presented. 
 
-To provide your own settings for aggregates \sagas recycling, register your own implementation of IPersistentChildsRecycleConfiguration in container configuration, passed to GridNode. Do not register it in a container, because it will be overridden with default value: 
+To provide your own settings for aggregates \sagas recycling, register your own implementation of IPersistentChildsRecycleConfiguration in container configuration, passed to GridNode.
+
+
+    class BulkInsertOptimizedChildRecycleConfiguration : IPersistentChildsRecycleConfiguration
+    {
+        public TimeSpan ChildClearPeriod => TimeSpan.FromSeconds(60);
+        public TimeSpan ChildMaxInactiveTime => TimeSpan.FromMinutes(30);
+    }
+
+    var containerConfiguration = new CustomContainerConfigration(
+        c => c.RegisterType<IPersistentChildsRecycleConfiguration, BulkInsertOptimizedChildRecycleConfiguration>);
+
+
+ Do not register it in a container, because it will be overridden with default value: 
 
     public class DefaultPersistentChildsRecycleConfiguration : IPersistentChildsRecycleConfiguration
     {
         public TimeSpan ChildClearPeriod { get; } = TimeSpan.FromMinutes(1);
         public TimeSpan ChildMaxInactiveTime { get; } = TimeSpan.FromMinutes(30);
     } 
-
-
-
 
