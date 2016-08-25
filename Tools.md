@@ -50,7 +50,7 @@ EventAdaptersCatalog instance with registered domain event adapters.
 2. ActorSystemEventRepository - for access to domain events via akka persistence. Can be configured by Hocon.
 can be used for debugging of akka-specific problems with config. For example, event-adapters or events deserialization. 
 
-##journal-specific repository
+##Journal-specific repository
 By default GridDomain uses sql persistence and Wire serializer, and exposes this layer as RawSqlAkkaPersistenceRepository
 It depends on akka persistence sql journal db schema and uses EF for direct access to the table. Use it for fetching  events in serialized form for manual diagnostic. 
 
