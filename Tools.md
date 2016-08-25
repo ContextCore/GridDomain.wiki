@@ -5,9 +5,21 @@ database and fix some data in tables. Change user money balance or change its na
 
 #Aggregates diagnostics
  
- One of the top questions is "what is the domain state? how can I view it since everything is in event store and serialized?" GridDomain provides full access to aggregates via AggregateRepository class. It can load and save aggregates from akka persistence journal table and can use low-level deserialization without using ActorSystem. 
+ One of the top questions is "what is the domain state? how can I view it since everything is in event store and serialized?" GridDomain provides full access to aggregates via repository pattern to load and save aggregates from akka persistence journal table and using low-level deserialization without creating ActorSystem. 
 
-    public class AggregateRepository : IDisposable
+  
+#Under the hood
+ GridDomain contains three layers of repositories to work with different level of abstraction: 
+1. Aggregates - AggregateRepository 
+2. Domain events - IRepository<T>
+3. Persistence-specific journal entries - IRepository<T>
+
+repositories of top level are dependent on bottom one, allowing to change behavior on any layer. 
+##Aggregates repository
+ Aggregate layer is responsible for loading and saving aggregates from persistent storage. 
+It is represented by AggregateRepository class. If there are different versions of events persisted, we should provide 
+EventAdaptersCatalog instance with registered domain event adapters.
+  public class AggregateRepository : IDisposable
     {
         void Save<T>(T aggr) where T : IAggregate;
         T LoadAggregate<T>(Guid id)   where T : AggregateBase;
@@ -20,20 +32,8 @@ Use it as regular repository pattern:
         var aggr = repo.LoadAggregate<SampleAggregate>(myId);
     }
 
-Static New method provides repository instance to work with sql persistence and wire serialization
-
-#Under the hood
- GridDomain contains three layers of repositories to work with different level of abstraction: 
-1. Aggregates - AggregateRepository 
-2. Domain events - IRepository<T>
-3. Persistence-specific journal entries - IRepository<T>
-
-repositories of top level are dependent on bottom one, allowing to change behavior on any layer. 
-##Aggregates repository
- Aggregate layer is responsible for loading and saving aggregates from persistent storage. 
-It is represented by AggregateRepository class. We can use it constructor to provide underlying repositories, or use 
-static New method for default implementation. If there are different versions of events persisted, we should provide 
-EventAdaptersCatalog instance with registered domain event adapters.
+We can use it constructor to provide underlying repositories, or use 
+static New method for default implementation based on sql persistence and wire serialization
 
 ##Domain events repository
  This layer is responsible for converting journal entries to domain events, and is represented as IRepository<DomainEvent> interface.
