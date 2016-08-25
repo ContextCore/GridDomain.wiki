@@ -7,9 +7,9 @@ database and fix some data in tables. Change user money balance or change its na
  
  One of the top questions is "what is the domain state? how can I view it since everything is in event store and serialized?" GridDomain provides full access to aggregates via repository pattern to load and save aggregates from akka persistence journal table and using low-level deserialization without creating ActorSystem. 
  GridDomain contains three layers of repositories to work with different level of abstraction: 
-1.  Aggregates - AggregateRepository 
-2.  Domain events - IRepository<T>
-3.  Persistence-specific journal entries - IRepository<T>
+1   Aggregates - AggregateRepository 
+2   Domain events - IRepository<T>
+3   Persistence-specific journal entries - IRepository<T>
 
 repositories of top level are dependent on bottom one, allowing to change behavior on any layer. 
 ##Aggregates repository
