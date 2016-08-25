@@ -3,7 +3,7 @@
 database and fix some data in tables. Change user money balance or change its name, for example. Read models can be built wrong due to events lost or out-of order. People cannot understand where the problem is - in read model build, or in aggregates and internal business state, and how to fix data-relates issues. 
   To fight this problem GridDomain provides simple and powerful support tools. 
 
-#Aggregate repositories
+#Aggregates diagnostics
  
  One of the top questions is "what is the domain state? how can I view it since everything is in event store and serialized?" GridDomain provides full access to aggregates via AggregateRepository class. It can load and save aggregates from akka persistence journal table and can use low-level deserialization without using ActorSystem. 
 
