@@ -1,5 +1,5 @@
 ###Overview
- To orchestrate logic using several aggregates, you should use Saga mechanism. Simetimes it is also called "Process Manager" for short-living sagas. GridDomain use only one term "Saga" both for short- and long-living processes.
+ Sagas are used for orchestrate logic involving several aggregates. Sometimes it is also called "Process Manager" for short-living sagas. GridDomain use only one term "Saga" both for short- and long-living processes.
 Saga consist of two pats: behavior, or flow, and data. 
     Behavior is determined by state machine based on Automatonymous state machine. 
     Data is any poco class available in all machine states both for reading and writing. 
@@ -8,21 +8,21 @@ It is highly recommended to read how to configure Automatonymous in it [quick st
 ###Creating saga
 To create saga first we have to create saga data class, for example: 
 
-       class SoftwareProgrammingSagaData: ISagaState<State>
+       class SoftwareProgrammingSagaData: ISagaState
        {
            public Guid PersonId { get; set; }
-           public State CurrentState { get; set; }
+           public string CurrentStateName{ get; set; }
            public Guid CoffeeMachineId { get; }
            public Guid SofaId { get; }
        }
 
-Only restriction to saga data classes is to implement ISagaState<State> interface. It allow data to store machine current state, and persist it between saga incarnations. 
+Only restriction to saga data classes is to implement ISagaState interface. It contains property to store machine current state and persist it between saga incarnations. 
  
-Second we have to create saga behavior as a state machine. Keep in mind that saga itself does not contain any data or current state, it fully relieves on external data state. Use base class [InstanceSagas.Saga<TData>](https://github.com/andreyleskov/GridDomain/blob/master/GridDomain.EventSourcing.Sagas/InstanceSagas/Saga.cs) for your sagas, where TDAta is type of saga data class.
+Second we have to create saga behavior as a state machine. Keep in mind that saga itself does not contain any data or current state, it fully relies on external data state. Use base class [InstanceSagas.Saga<TData>](https://github.com/andreyleskov/GridDomain/blob/master/GridDomain.EventSourcing.Sagas/InstanceSagas/Saga.cs) for your sagas, where TData is type of saga data class.
 
     class SoftwareProgrammingSaga: Saga<SoftwareProgrammingSagaData>
     {
-        public SoftwareProgrammingSaga():base(typeof(GotTiredDomainEvent))
+        public SoftwareProgrammingSaga()
         { 
             Event(() => GotTired);
             Event(() => CoffeReady);
@@ -79,11 +79,45 @@ Second we have to create saga behavior as a state machine. Keep in mind that sag
 
   Saga instance is represented by two interfaces : ISagaInstance and ISagaInstance<TSaga,TData>. To create saga instance, use SagaInstance.New static method. 
 
+###Starting sagas
+  Saga data contains all saga information, so saga start is a question of when we should create a new saga data. 
+When means "in response to what message". Such messages are called saga start messages. We should define factory classes to produce a saga data by given message, and register it in GridDomain. 
+  Saga flow is independent of start messages, as is does not contain any state. From flow perspective, it is not important from what exact message saga should start. Saga data either does not hold information about start messages, as they are not a part of saga data. Saga start messages are stored only in saga descriptor, and factories should be created \ registered 
+according to it. 
+
+###Saga Descriptor
+  GridDomain needs to known a lot of information about saga in runtime to host and execute it. For example, start messages, accepted messages, commands that can be issued. Such knowledge is stored in ISagaDescriptor.
+
+    public interface ISagaDescriptor
+    {
+        //TODO: enforce check all messages are DomainEvents
+        IReadOnlyCollection<Type> AcceptMessages { get; }
+        IReadOnlyCollection<Type> ProduceCommands { get; }
+        IReadOnlyCollection<Type> StartMessages { get; } 
+        Type StateType { get; }
+        Type SagaType { get; }
+    }
+
+ It is mainly used in routing and saga registration in containers. 
+For state sagas, it is recommended to implement ISagaDescriptor by saga itlesf and expose public static field. 
+For instance sagas, descriptor can be obtained by SagaExtensions.CreateDescriptor extension methods. 
+Please be aware that saga start messages should be passed to descriptor constructor manually. 
+Common way to create and expose saga descriptor: 
+
+    class SoftwareProgrammingSaga: Saga<SoftwareProgrammingSagaData>
+    {
+        public static readonly ISagaDescriptor Descriptor
+            = SagaExtensions.CreateDescriptor<SoftwareProgrammingSaga,
+                                              SoftwareProgrammingSagaData,
+                                              GotTiredEvent,
+                                              SleptWellEvent>();
+   }
+
 ###Saga conventions
 Saga<TData> class has three conventions: 
-1.  Pass type of saga start message in base constructor. It will be used by infrastructure to understand when to create new saga instance. 
-2.  Map all external messages received by saga to machine events one-by-one. Do it by declaring Event<TMessage> Properties
-3.  Register all commands saga will dispatch via Command<T>() method. This information will be ised to deliver commands faults to saga. 
+1.  Map all external messages received by saga to machine events one-by-one. Do it by declaring Event<TMessage> Properties
+2.  Register all commands saga will dispatch via Command<T>() method. This information will be ised to deliver commands faults to saga. 
+3.  Register saga factories for all start messages and saga data types.
 
 ###Saga data management
 Inside event handlers in state machine we are free to modify saga data without any additional event raising or notifications. GridDomain stores all saga data inside an aggregate, using SagaDataAggregate<T> class for it. 
