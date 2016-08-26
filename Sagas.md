@@ -174,7 +174,14 @@ So to register saga you only have to call extensions method for IMessageRouter :
 
 ####Saga container registrations 
    Saga execution in runtime relies on ISaga<TSaga, TData> implementation, so it should be registered in container. 
-Use extension method for it from ContainerExtensions.RegisterSaga
+Use extension method for it from ContainerExtensions.RegisterSaga. Container registration requires saga factory existence for all start messages existing in saga descriptor. There are no automatic check for now, so you need to handle it manually. Example: 
+
+    return new CustomContainerConfiguration(
+                c => c.RegisterSaga<SoftwareProgrammingSaga,
+                                    SoftwareProgrammingSagaData,
+                                    SoftwareProgrammingSagaFactory,
+                                    SleptWellEvent,
+                                    GotTiredEvent>());
 
 #### Uninitialized behavior
-    If saga will be created without initial state by any reason, it will not change state by incoming events, but only log received messages with Warning level. Such situation can occur if we will try to handle a message by saga before start message.  
+   If saga will be created without initial state by any reason, it will not change state by incoming events, but only log received messages with Warning level. Such situation can occur if we will try to handle a message by saga before start message.  
