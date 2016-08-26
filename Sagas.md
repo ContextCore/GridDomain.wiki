@@ -111,7 +111,7 @@ Common way to create and expose saga descriptor:
                                               SoftwareProgrammingSagaData,
                                               GotTiredEvent,
                                               SleptWellEvent>();
-   }
+    }
 
 ###Saga conventions
 Saga<TData> class has three conventions: 
@@ -126,21 +126,19 @@ It will store all incoming messages, and any saga transition. Saga data is saved
 ###Integrating saga in GridDomain
   To integrate new saga in GridDomain, we have to create saga factories, register saga in message routing and DI container. 
 ####Saga factories
-  To support sagas creation in runtime, GridDomain need to know how to create saga instance from saga start message and from existing saga data. To pass this information we have to implement two interfaces: ISagaFactory<TSagaInstance<TSaga,TData>,TStartMessage> and ISagaFactory<TSagaInstance<TSaga,TData>, SagaDataAggregate<TData>>. It is handy to implement both interfaces in one class. 
+  To support sagas creation in runtime, GridDomain need to know how to create saga instance from saga start message and from existing saga data. To pass this information we have to provide several implementations of interfaces: ISagaFactory<TSaga,TData> and register it in GridDomain. 
+ For instance saga with start messages _StartA _and _StartB_ we should create factories: 
+ISagaFactory<TSagaInstance<TSaga,SagaDataAggregate<TData>>,StartA>
+ISagaFactory<TSagaInstance<TSaga,SagaDataAggregate<TData>>,StartB>
+ISagaFactory<TSagaInstance<TSaga,SagaDataAggregate<TData>>,SagaDataAggregate<TData>>
+It is handy to implement all interfaces in one class. 
+
 Example factory can looks like: 
 
          class SoftwareProgrammingSagaFactory:
              ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, SagaDataAggregate<SoftwareProgrammingSagaData>>,
-             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, GotTiredDomainEvent>,
-             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, Guid> 
+             ISagaFactory<ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData>, GotTiredDomainEvent>
     {
-        private readonly AggregateFactory _emptyAggregateFactory;
-
-        public SoftwareProgrammingSagaFactory(AggregateFactory emptyAggregateFactory)
-        {
-            _emptyAggregateFactory = emptyAggregateFactory;
-        }
-
         public ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData> Create(SagaDataAggregate<SoftwareProgrammingSagaData> message)
         {
            return SagaInstance.New(new SoftwareProgrammingSaga(), message);
@@ -153,18 +151,9 @@ Example factory can looks like:
                                                 new SoftwareProgrammingSagaData(saga.Coding));
             return SagaInstance.New(saga, data);
         }
-
-        public ISagaInstance<SoftwareProgrammingSaga, SoftwareProgrammingSagaData> Create(Guid id)
-        {
-            var saga = new SoftwareProgrammingSaga();
-            var data = _emptyAggregateFactory.Build<SagaDataAggregate<SoftwareProgrammingSagaData>>(id);
-            return SagaInstance.New(saga,data);
-        }
-
     }
 
-Pay attention to way you create an aggregate inside factory method - any domain events produced during this process will be persisted. So if we will create a saga data in example view new in Create(Guid id) method, it will raise a created event. In most cases it is undesirable, as we need only an empty aggregate, "dummy" to apply events to, as a result of 
-Create(Guid)
+Pay attention to way you create an aggregate inside factory method - any domain events produced during this process will be persisted. In most cases it is undesirable, as we need only an empty aggregate, "dummy" to apply events to.
 
 
 ####Saga routing 
