@@ -172,7 +172,7 @@ Having ISagaDescriptor we can register saga using IMessageRouter.RegisterSaga me
 Good thing is after saga is declared with all conventions, ISagaDescriptor can be obtained fully automatically. 
 So to register saga you only have to call extensions method for IMessageRouter : MessageRouterExtensions.RegisterSaga<TSaga,TData>
 
-####Saga container registrations 
+####Saga container registrations & several start messages
    Saga execution in runtime relies on ISaga<TSaga, TData> implementation, so it should be registered in container. 
 Use extension method for it from ContainerExtensions.RegisterSaga. Container registration requires saga factory existence for all start messages existing in saga descriptor. There are no automatic check for now, so you need to handle it manually. Example: 
 
