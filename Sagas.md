@@ -137,10 +137,10 @@ Common way to create and expose saga descriptor:
     }
 
 ###Saga conventions
-Saga<TData> class has three conventions: 
-1.  Map all external messages received by saga to machine events one-by-one. Do it by declaring Event<TMessage> Properties
-2.  Register all commands saga will dispatch via Command<T>() method. This information will be ised to deliver commands faults to saga. 
-3.  Register saga factories for all start messages and saga data types.
+
+1. Map all external messages received by saga to machine events one-by-one. Do it by declaring Event<TMessage> Properties
+2. Register all commands saga will dispatch via Command<T>() method. This information will be ised to deliver commands faults to saga. 
+3. Register saga factories for all start messages and saga data types.
 
 ###Saga data management
 Inside event handlers in state machine we are free to modify saga data without any additional event raising or notifications. GridDomain stores all saga data inside an aggregate, using SagaDataAggregate<T> class for it. 
