@@ -91,7 +91,7 @@ according to it.
     public interface ISagaDescriptor
     {
         //TODO: enforce check all messages are DomainEvents
-        IReadOnlyCollection<Type> AcceptMessages { get; }
+        IReadOnlyCollection<MessageBind> AcceptMessages { get; }
         IReadOnlyCollection<Type> ProduceCommands { get; }
         IReadOnlyCollection<Type> StartMessages { get; } 
         Type StateType { get; }
@@ -101,7 +101,30 @@ according to it.
  It is mainly used in routing and saga registration in containers. 
 For state sagas, it is recommended to implement ISagaDescriptor by saga itlesf and expose public static field. 
 For instance sagas, descriptor can be obtained by SagaExtensions.CreateDescriptor extension methods. 
-Please be aware that saga start messages should be passed to descriptor constructor manually. 
+Please be aware that saga start messages should be passed to descriptor constructor manually.
+Saga descriptor provide information how a message should be bounded to a saga. MessageBind class contains
+message type and field name containing Guid of corresponding saga. 
+
+    public class MessageBind
+    {
+        public Type MessageType { get; }
+        public string FieldName { get; }
+    }
+
+By default field name is SagaId, and it can be customized by passing field name in Event method in saga. 
+
+    class SoftwareProgrammingSaga: Saga<SoftwareProgrammingSagaData>
+    {
+        public SoftwareProgrammingSaga()
+        {
+             Event(() => MachineEvent, e => e.CustomId)
+        }
+
+        Event<ExternalMessage> MachineEvent { get; private set; }
+    }
+
+In this case message ExternalMessage will be mapped to saga SoftwareProgrammingSaga using field CustomId, not SagaId.  
+
 Common way to create and expose saga descriptor: 
 
     class SoftwareProgrammingSaga: Saga<SoftwareProgrammingSagaData>
