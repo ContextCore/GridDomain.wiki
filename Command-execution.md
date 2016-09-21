@@ -53,11 +53,21 @@ After command is executed, any number of custom message handlers can be activate
 Next example is showing execution of command with waiting for readmodel build or error from aggregate or projection builder
 
      var command= new CreateOrderCommand(orderNumber);
-     var expectedFault   = ExpectedMessage.Fault<OrderCreated>(e => e.SourceId, command.OrderId, typeof(OrderProjectionBuilder));
-     var expectedMessage = ExpectedMessage.Once<OrderCreatedNotification>(e => e.SourceId, command.OrderId);
+     var expectedFault   = Expect.Fault<OrderCreated>(e => e.SourceId, command.OrderId, typeof(OrderProjectionBuilder));
+     var expectedMessage = Expect.Message<OrderCreatedNotification>(e => e.SourceId, command.OrderId);
      var evt = GridNode.Execute(command,Timeout,expectedMessage, expectedFault);
 
+You can add several source types of faults by adding them to Expect.Fault parameters: 
 
+
+     var command= new CreateOrderCommand(orderNumber);
+     var expectedFault   = Expect.Fault<OrderCreated>(e => e.SourceId,
+                                                      command.OrderId, 
+                                                      typeof(OrderProjectionBuilder),
+                                                      typeof(OrderCreatedNotificationMailSender));
+     var expectedMessage = Expect.Message<OrderCreatedNotification>(e => e.SourceId, command.OrderId);
+     var plan = new CommandPlan(command, Timeout, expectedFault, expectedMessage);
+     var evt = GridNode.Execute<OrderCreatedNotification>(plan).Result;
 
 
 
