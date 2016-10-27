@@ -46,12 +46,13 @@ You can find examples [here](https://github.com/andreyleskov/GridDomain/blob/mas
         public IOrder Order { get; }
     } 
 
+and 
     class EventB : DomainEvent
     {
         public IOrder Order { get; }
     }
 
-    If we change IOrder, by default we have to create new versions for all participants :  IOrder_V2, EventA_V2, EventB_V2
+If we change IOrder, by default we have to create new versions for all participants :  IOrder_V2, EventA_V2, EventB_V2
 It cases a lot of boilerplate code. More important that we can forgot IOrder is used in some other events and don't change them. 
     For this case GridDomain has advanced events upgrade possibility. You can create a special "partial" adapter
 inherited from ObjectAdapter class:
