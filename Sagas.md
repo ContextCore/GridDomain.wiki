@@ -135,6 +135,9 @@ Common way to create and expose saga descriptor:
                                               GotTiredEvent,
                                               SleptWellEvent>();
     }
+###Errors handling
+
+   If saga raises an exception during transition, it will be logged will Error level and publish IFault<T> message, where T is type of message cased bad transition. All commands issued or events emitted before exception will be processed in regular manner.
 
 ###Saga conventions
 
