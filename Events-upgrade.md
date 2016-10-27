@@ -66,7 +66,8 @@ inherited from ObjectAdapter class:
     }
    
 And register it in DomainEventAdapters static class : 
-    DomainEventAdapters.Register(new OrderAdapter())
+
+     DomainEventAdapters.Register(new OrderAdapter())
 
 ##Under the hood
 
