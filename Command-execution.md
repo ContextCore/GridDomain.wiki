@@ -75,7 +75,7 @@ fulfill and provides received messages to caller.
 ### Faults handling ###
    
    Any fault for waiter is just another message, there is no special logic inside. 
-   Exception is when we are executing command by `GridNode.NewCommandWaiter().Execute()` method - it will add fault handling for executing command by adding '.Or<IFault<TCommand>>(f => f.Message.Id == cmd.Id)' at the end of exiting expectations.  
+   Exception is when we are executing command by `GridNode.NewCommandWaiter().Execute()` method - it will add fault handling for executing command by adding `.Or<IFault<TCommand>>(f => f.Message.Id == cmd.Id)` at the end of exiting expectations.  
 Also Execute() has optional bool parameter to configure should it raise an exception if any faults will be received on not.
 Default value is true. 
 
