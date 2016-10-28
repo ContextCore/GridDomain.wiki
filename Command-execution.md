@@ -70,5 +70,7 @@ fulfill and provides received messages to caller.
                                     .Result
                                     .Message<SampleAggregateChangedEvent>();
 
-
+### Legacy expected messages funtionality ###
+   
+  All functionality relying on ExpectedMessage and CommandPlan class is obsolete, please avoid its usage as it will removed in future. Under the hood it was refactored to Waiter approach.
             
