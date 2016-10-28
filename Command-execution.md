@@ -31,7 +31,10 @@ Quick example :
                          waiter.Wait();
     
 waiter is created in caller thread and subscribes for messages, all predicates are executed locally. 
-Please pay attention to way how messages expectations are combined: 
+Please pay attention that expectations are combined in special way : each new statement is placed in brackets, e.g.
+Expect(A).Or(B).And(C) converts into ((A or B) and C)
+and 
+Expect(A).And(B).Or(C).And(D) into (((A and B) or C) and D)  
 
 ### Executing command and wait for produced messages 
 
