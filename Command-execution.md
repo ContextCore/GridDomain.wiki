@@ -30,8 +30,43 @@ Quick example :
                                    .Create(Timeout);
                          waiter.Wait();
     
-waiter is created in Thread 
+waiter is created in caller thread and subscribes for messages, all predicates are executed locally. 
+Please pay attention to way how messages expectations are combined: 
 
+### Executing command and wait for produced messages 
+
+ General way to wait for command-produced message is to create a waiter and, execute command and wait. 
+
+      var cmd = new CreateAndChangeAggregateCommand(Guid.NewGuid());
+      Task<IWaitResults> waiter = GridNode.NewWaiter()
+                                      .Expect<SampleAggregateChangedEvent>(e => e.SourceId == cmd.AggregateId)
+                                   .Create(Timeout);
+      GridNode.Execute(cmd);
+      waiter.Wait();
+
+### Accessing expected messages
+
+  It is possible to get expected messages from waiter. It contains IMessageWaiter.All read-only collection that holds all received messages. It is filled asynchronously, by each message arrival.  To access specific message, use IMessageWaiter.Message<T>() extensions method. It will return found message of type T, and also it is supporting predicate to filter over several messages of same type. 
+
+      var cmd = new CreateAndChangeAggregateCommand(Guid.NewGuid());
+      Task<IWaitResults> waiter = GridNode.NewWaiter()
+                                      .Expect<SampleAggregateChangedEvent>(e => e.SourceId == cmd.AggregateId)
+                                   .Create(Timeout);
+      GridNode.Execute(cmd);
+      var res = waiter.Result;
+      var evt = res.Message<SampleAggregateChangedEvent>();
+
+ There is a syntax sugar to simplify command execute-and-receive-message flow, available by GridNode.NewCommandWaiter method. 
+ Following example creates command, configures expectations and executes command waiting until expectations 
+fulfill and provides received messages to caller. 
+
+      var cmd = new CreateAndChangeAggregateCommand(Guid.NewGuid());
+      var expectedEvent =   GridNode.NewCommandWaiter()
+                                    .Expect<SampleAggregateChangedEvent>(e => e.SourceId == cmd.AggregateId)
+                                    .Create(Timeout)
+                                    .Execute(cmd)
+                                    .Result
+                                    .Message<SampleAggregateChangedEvent>();
 
 
             
