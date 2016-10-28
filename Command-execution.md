@@ -56,6 +56,8 @@ Please pay attention to way how messages expectations are combined:
       var res = waiter.Result;
       var evt = res.Message<SampleAggregateChangedEvent>();
 
+### Advanced waiting for command produced messages
+
  There is a syntax sugar to simplify command execute-and-receive-message flow, available by GridNode.NewCommandWaiter method. 
  Following example creates command, configures expectations and executes command waiting until expectations 
 fulfill and provides received messages to caller. 
