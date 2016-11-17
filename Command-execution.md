@@ -14,6 +14,8 @@ We don't know how much time command execution will take, and we don't wait for c
 
 Command results can be obtained only from read model after some period of time. 
 Any command fault will be ignored.
+
+
 You can find example in [unit test](https://github.com/andreyleskov/GridDomain/blob/e81f7b66eec68e3d111084a27f5d047925b6806b/GridDomain.Domain.Tests/SynchroniousCommandExecute/InMemory_Async_execute_dont_wait.cs)
 
 
@@ -82,4 +84,18 @@ Default value is true.
 ### Legacy expected messages funtionality ###
    
   All functionality relying on ExpectedMessage and CommandPlan class is obsolete, please avoid its usage as it will removed in future. Under the hood it was refactored to Waiter approach.
+
+### Remote execution ###
+
+   To delegate work to dedicated grid node use GridNodeConnector class. It can connect to other GridNode and executo command on it as common IGridDomainNode. 
+
+     _connector = new GridNodeConnector(serverConfig.Network);
+     _connector.Connect();
+     var res=  await _connector.NewCommandWaiter(TimeSpan.FromDays(1))
+                                       .Expect<SampleAggregateCreatedEvent>()
+                                       .Create()
+                                       .Execute(command)
+
+     var evt = res.Message<SampleAggregateCreatedEvent>()                               
+    
             
