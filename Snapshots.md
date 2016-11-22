@@ -17,17 +17,17 @@ During aggregate or saga load, latest snapshot is used to retrieve state.
 # Implementation #
  
 
-## Enabling spanshotting ##
+## Enabling snapshotting ##
 
 GridDomain supports snapshots for aggregates, instance and states sagas. 
 By default snapshotting is disabled. 
 
-To enable it add SnapshotsSavePolicy parameter to according ContainerConfiguration. 
+To enable it add `SnapshotsSavePolicy` parameter to according `ContainerConfiguration`. 
 
        new AggregateConfiguration<SampleAggregate, SampleAggregatesCommandHandler>(
                                             new SnapshotsSaveAfterEachMessagePolicy())
 
-If you are using container extensions RegisterAggregate, consider switching to explicit call to AggregateConfiguration
+If you are using container extensions `RegisterAggregate`, consider switching to explicit call to `AggregateConfiguration`
 
      c.RegisterAggregate<BalanceAggregate,BalanceAggregatesCommandHandler>() 
      => 
@@ -79,7 +79,7 @@ and pass it as parameter to `AggregateConfiguration` or 'SagaConfiguration', as 
  There is an [overload](https://github.com/solomoto-dev/GridDomain/blob/a9bf68fb53fa69ecaab36dee2959a54845e01976/GridDomain.Node/Configuration/Composition/AggregateConfiguration.cs#L27) for configurations allowing to pass only `Func<IMemento, IAggregate>` instead of `IConstructAggregates`. It can be used for simplification, for example when aggregate itself has a static factory method, 
 as in [example](https://github.com/solomoto-dev/GridDomain/blob/a9bf68fb53fa69ecaab36dee2959a54845e01976/GridDomain.Domain.Tests/SampleDomain/SampleAggregate.cs#L30)
 
- Using your own implementation of `IConstructAggregates` it is possible to resolve parameters from DI for aggregate constructor. 
+ Using your own implementation of `IConstructAggregates` allows to resolve parameters from DI for aggregate constructor. 
 
 
 
