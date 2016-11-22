@@ -42,7 +42,7 @@ GridDomain comes with two predefined snapshots save policies:
  `NoSnapshotsSavePolicy` - default one, to disable snapshotting
  `EachMessageSnapshotsSavePolicy` - will save snapshot after each message
 
-You can find difference examples of snapshots behavior in `GridDomain.Tests.Acceptance.Snapshots` folder
+You can find difference examples of snapshots behavior [here](https://github.com/solomoto-dev/GridDomain/tree/a9bf68fb53fa69ecaab36dee2959a54845e01976/GridDomain.Tests.Acceptance/Snapshots)
 
 ## Getting snapshots from aggregates ##
 
