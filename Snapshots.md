@@ -47,7 +47,7 @@ You can find difference examples of snapshots behavior [here](https://github.com
 ## Getting snapshots from aggregates ##
 
  GridDomain has only one interface to create snapshots - it is `IConstuctAggregates`. By default `AggregateFactory` implementation is used. 
- To save snapshot we need a object implementing `IMemento`: 
+ To save snapshot we need an object implementing `IMemento`: 
     
 	public interface IMemento
 	{
@@ -55,8 +55,10 @@ You can find difference examples of snapshots behavior [here](https://github.com
 		int Version { get; set; }
 	}
 
-  This object will be serialized on snapshots persist in database and deserialized on snapshot load. * Make sure all objects 
-implementing `IMemento` can be deserialized with all information remaining. *
+  This object will be serialized on snapshot persist in database and deserialized on snapshot load.
+
+ **Make sure all objects 
+implementing `IMemento` can be deserialized with all information remaining.**
  You can test it by implementing you test inherited from `GridDomain.Tests.Framework.TypesDeserializationTest`.
 
  `Aggregate` base class implements `IMemento` itself and is used by default if snapshotting is enabled. 
@@ -73,7 +75,7 @@ pass custom factory creating your aggregate from snapshot.
 
 4. Save aggregate as is without special class for `IMemento`
 
-  To use your custom Factory for creating aggregate from snapshots, we need to implement custom `IConstructAggregate`
+To use your custom Factory for creating aggregate from snapshots, we need to implement custom `IConstructAggregate`
 and pass it as parameter to `AggregateConfiguration` or 'SagaConfiguration', as [here](https://github.com/solomoto-dev/GridDomain/blob/a9bf68fb53fa69ecaab36dee2959a54845e01976/GridDomain.Node/Configuration/Composition/AggregateConfiguration.cs#L22)
 
  There is an [overload](https://github.com/solomoto-dev/GridDomain/blob/a9bf68fb53fa69ecaab36dee2959a54845e01976/GridDomain.Node/Configuration/Composition/AggregateConfiguration.cs#L27) for configurations allowing to pass only `Func<IMemento, IAggregate>` instead of `IConstructAggregates`. It can be used for simplification, for example when aggregate itself has a static factory method, 
