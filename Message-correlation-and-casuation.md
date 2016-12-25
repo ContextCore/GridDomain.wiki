@@ -60,14 +60,16 @@ without calling method Create:
         ICommandExpectBuilder Or<TMsg>(Predicate<TMsg> filter = null);
     }
 
-Default implementations of ICOmmandExpectBuilder taking care of wrapping, subscribing and unwrapping metadata envelop from messages. Also it receives messages with envelop, but can provide results and for bare message and for enveloped. 
-After expecting messages with type T, we can ask for results for T and for IMessageMetadataEnvelop<T>
+All xpect builders taking care of wrapping, subscribing and unwrapping metadata envelop from messages to allow user to use 
+bare domai evet. ICommandExpectBuilder implementations can provide results and for bare message and for enveloped. 
+Message waiters provide transient metadata envelop unwrapping for backward compatability, e.g.  IMessageWaiter.Expect<T> will listen for message T and IMessagaMetadataEnvelop<T>, and we can ask for results for T and for its metadata with MessageWithMetadata extensions method
 
             var res = await GridNode.PrepareCommand(_command, _commandMetadata)
                                     .Expect<JobFailed>()
                                     .And<IFault<RaiseScheduledDomainEventCommand>>()
                                     .Execute(TimeSpan.FromSeconds(30));
 
-            _schedulingCommandFault = res.Message<IMessageMetadataEnvelop<IFault<RaiseScheduledDomainEventCommand>>>();
-            _jobFailedEnvelop = res.Message<IMessageMetadataEnvelop<JobFailed>>();
+            _schedulingCommandFault = res.MessageIFault<RaiseScheduledDomainEventCommand>>>();
+            _jobFailedEnvelop = res.MessageWithMetadata<JobFailed>();
  
+
